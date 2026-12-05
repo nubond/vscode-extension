@@ -22,7 +22,7 @@ import { Constants } from '../constants';
  * constructor admits value-less names via KNOWN_HANDLERS_WITHOUT_VALUE
  * (nb-aspect…, nb-default) and the extension attributes (projection trio +
  * nb-component). Every OTHER empty-valued nb-* attribute logs "attributes
- * should have value." and is dropped before any handler sees it.
+ * should have a value." and is dropped before any handler sees it.
  */
 const EMPTY_VALUE_ALLOWED: ReadonlySet<string> = new Set([
     'nb-aspect', 'nb-default', 'nb-projection', 'nb-project-to', 'nb-project-instead', 'nb-component',
@@ -573,11 +573,11 @@ export class nDiagnosticsProvider implements vscode.Disposable {
         }
 
         // Empty value: everything outside EMPTY_VALUE_ALLOWED logs
-        // "… attributes should have value." and never reaches a handler.
+        // "… attributes should have a value." and never reaches a handler.
         if (!EMPTY_VALUE_ALLOWED.has(binding.baseName) && binding.value.trim().length === 0) {
             diagnostics.push(new vscode.Diagnostic(
                 nameRange(),
-                `'${binding.fullName}' has an empty value — the runtime logs "attributes should have value." and drops the binding.`,
+                `'${binding.fullName}' has an empty value — the runtime logs "attributes should have a value." and drops the binding.`,
                 vscode.DiagnosticSeverity.Warning
             ));
             return;
@@ -586,13 +586,13 @@ export class nDiagnosticsProvider implements vscode.Disposable {
         // A prefix handler without its ':name' suffix binds nothing: every
         // consumer except nb-repeat reads suffixed keys only. Since framework
         // L-18 the runtime reports it ('incorrect binding found, <name>
-        // should have meta value …'); before that it was silently dead (round-7
+        // should have a meta value …'); before that it was silently dead (round-7
         // audit, R7-4). The inverse of the E2 rule above.
         if (handler !== undefined && handler.isPrefix && binding.baseName !== 'nb-repeat' && !binding.suffix) {
             const example = PREFIX_SUFFIX_EXAMPLES.get(binding.baseName) ?? 'name';
             diagnostics.push(new vscode.Diagnostic(
                 nameRange(),
-                `'${binding.fullName}' is missing its ':name' suffix — every '${binding.baseName}' consumer reads only '${binding.baseName}:<name>' keys, so nothing is bound and the runtime logs 'incorrect binding found, ${binding.baseName} should have meta value'. Write '${binding.baseName}:${example}="…"'.`,
+                `'${binding.fullName}' is missing its ':name' suffix — every '${binding.baseName}' consumer reads only '${binding.baseName}:<name>' keys, so nothing is bound and the runtime logs 'incorrect binding found, ${binding.baseName} should have a meta value'. Write '${binding.baseName}:${example}="…"'.`,
                 vscode.DiagnosticSeverity.Warning
             ));
             return;
@@ -651,12 +651,12 @@ export class nDiagnosticsProvider implements vscode.Disposable {
         }
 
         // nb-template requires a '@name' value — anything else logs
-        // "template name should start with '@'" and the handler stays inert;
+        // "template name should start with '@'." and the handler stays inert;
         // the value is NEVER evaluated as an expression (round-6 audit, E3).
         if (binding.baseName === 'nb-template' && binding.expressionPrefix !== '@') {
             diagnostics.push(new vscode.Diagnostic(
                 nameRange(),
-                `'nb-template' requires a '@templateName' value — the runtime logs "template name should start with '@'" and stays inert; the value is never evaluated as an expression, so this binding is dead.`,
+                `'nb-template' requires a '@templateName' value — the runtime logs "template name should start with '@'." and stays inert; the value is never evaluated as an expression, so this binding is dead.`,
                 vscode.DiagnosticSeverity.Warning
             ));
         }
@@ -673,7 +673,7 @@ export class nDiagnosticsProvider implements vscode.Disposable {
             } else if (isFrameworkReservedAttrTarget(binding.suffix)) {
                 diagnostics.push(new vscode.Diagnostic(
                     nameRange(),
-                    `'${binding.suffix}' is a framework-reserved attribute name — the runtime rejects '${binding.fullName}' with "system attribute changes is not allowed".`,
+                    `'${binding.suffix}' is a framework-reserved attribute name — the runtime rejects '${binding.fullName}' with "system (${binding.suffix}) attribute changes are not allowed.".`,
                     vscode.DiagnosticSeverity.Warning
                 ));
             }
@@ -806,12 +806,12 @@ export class nDiagnosticsProvider implements vscode.Disposable {
      *   expression map by event name, so only ONE handler survives — exact-
      *   duplicate attribute names are deduped by the browser, and different
      *   spellings like ':click' + ':click:300' keep the FIRST and log
-     *   'multiple handlers for one event (…) are not supported'. The others
+     *   'multiple handlers for one event (…) are not supported.'. The others
      *   never fire.
      * - nb-in:x + nb-in-ref:x for the same (camelCased) input name: nb-in and
      *   nb-in-ref share one key space and nb-in is read first, so the nb-in
      *   binding is kept and the nb-in-ref one is skipped with
-     *   'multiple handlers for one in (x) are not supported' — whatever the
+     *   'multiple handlers for one in (x) are not supported.' — whatever the
      *   attribute order (framework R3-5).
      * - nb-in / nb-in-ref on an element hosting no nb-container and no
      *   registered component tag: the inputs are never consumed. Restricted
@@ -847,7 +847,7 @@ export class nDiagnosticsProvider implements vscode.Disposable {
                 for (const attr of group) {
                     diagnostics.push(new vscode.Diagnostic(
                         nameRange(attr),
-                        `Multiple 'nb-event' attributes on this element subscribe to '${eventName}' — the runtime keeps only the FIRST handler and logs 'multiple handlers for one event (${eventName}) are not supported'; the others never fire. Merge them into one expression.`,
+                        `Multiple 'nb-event' attributes on this element subscribe to '${eventName}' — the runtime keeps only the FIRST handler and logs 'multiple handlers for one event (${eventName}) are not supported.'; the others never fire. Merge them into one expression.`,
                         vscode.DiagnosticSeverity.Warning
                     ));
                 }
@@ -868,7 +868,7 @@ export class nDiagnosticsProvider implements vscode.Disposable {
                         const inputName = kebabToCamelCase(attr.suffix);
                         diagnostics.push(new vscode.Diagnostic(
                             nameRange(attr),
-                            `Input '${inputName}' is also bound with 'nb-in' on this element — the runtime keeps the 'nb-in' binding and skips this 'nb-in-ref' one, logging 'multiple handlers for one in (${inputName}) are not supported'. Remove one of the two.`,
+                            `Input '${inputName}' is also bound with 'nb-in' on this element — the runtime keeps the 'nb-in' binding and skips this 'nb-in-ref' one, logging 'multiple handlers for one in (${inputName}) are not supported.'. Remove one of the two.`,
                             vscode.DiagnosticSeverity.Warning
                         ));
                     }
@@ -906,7 +906,7 @@ export class nDiagnosticsProvider implements vscode.Disposable {
         // unknown names do NOT grant it, so such wrappers are transparent at runtime and must
         // be transparent here too (round-7 audit, R7-1). A switch above the
         // nearest applicable ancestor does not control this case — the Case
-        // handler logs "must have direct nb-switch nuBond parent" and stays inert.
+        // handler logs "must have a direct nb-switch nuBond parent." and stays inert.
         // Unregistered dashed tags are treated as transparent (matching the
         // runtime's components-registry lookup; conservative for tags the
         // analyzer hasn't seen).

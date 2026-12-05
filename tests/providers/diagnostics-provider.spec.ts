@@ -1533,17 +1533,17 @@ describe('nDiagnosticsProvider — round-6 shape and trap checks', () => {
     });
 
     describe('E9: empty values', () => {
-        it('flags empty-valued handlers the runtime drops with "should have value"', () => {
+        it('flags empty-valued handlers the runtime drops with "should have a value"', () => {
             for (const attr of ['nb-value=""', 'nb-if=""', 'nb-in:x=""', 'nb-event:click=""',
                                 'nb-container=""', 'nb-repeat=""', 'nb-exec']) {
                 const diags = diagsFor(`<div ${attr}></div>`);
-                expect(diags.some(d => d.message.includes('should have value'))).toBe(true);
+                expect(diags.some(d => d.message.includes("the runtime logs \"attributes should have a value.\""))).toBe(true);
             }
         });
 
         it('does not flag the value-less-allowed attributes', () => {
             const diags = diagsFor('<div nb-default nb-projection nb-project-to nb-project-instead nb-component nb-aspect:tooltip></div>');
-            expect(diags.filter(d => d.message.includes('should have value'))).toHaveLength(0);
+            expect(diags.filter(d => d.message.includes('should have a value'))).toHaveLength(0);
         });
     });
 
@@ -1598,7 +1598,7 @@ describe('nDiagnosticsProvider — round-6 shape and trap checks', () => {
     describe('E3: nb-template requires @', () => {
         it('flags nb-template with an expression value — the runtime never evaluates it', () => {
             const diags = diagsFor('<div nb-template="this.tpl"></div>');
-            expect(diags.some(d => d.message.includes("template name should start with '@'"))).toBe(true);
+            expect(diags.some(d => d.message.includes("the runtime logs \"template name should start with '@'.\""))).toBe(true);
         });
 
         it('does not flag nb-template="@icon"', () => {
@@ -1612,6 +1612,11 @@ describe('nDiagnosticsProvider — round-6 shape and trap checks', () => {
                 .some(d => d.message.includes("use 'nb-class'"))).toBe(true);
             expect(diagsFor('<div nb-attr:style="this.s"></div>')
                 .some(d => d.message.includes("use 'nb-style'"))).toBe(true);
+        });
+
+        it('quotes the runtime rejection message for a framework-reserved nb-attr target', () => {
+            expect(diagsFor('<div nb-attr:nb-value="this.v"></div>')
+                .some(d => d.message.includes('"system (nb-value) attribute changes are not allowed."'))).toBe(true);
         });
 
         it('flags framework-reserved nb-attr targets (both spellings)', () => {
@@ -1673,7 +1678,7 @@ describe('nDiagnosticsProvider — round-6 shape and trap checks', () => {
             const dups = diags.filter(d => d.message.includes("subscribe to 'click'"));
             expect(dups).toHaveLength(2);
             expect(dups[0].message).toContain('keeps only the FIRST handler');
-            expect(dups[0].message).toContain('multiple handlers for one event (click) are not supported');
+            expect(dups[0].message).toContain("'multiple handlers for one event (click) are not supported.'");
         });
 
         it('keys duplicates by the runtime event name (namespaced names and a non-numeric tail are distinct)', () => {
@@ -1701,7 +1706,7 @@ describe('nDiagnosticsProvider — round-6 shape and trap checks', () => {
             expect(collisions).toHaveLength(1);
             expect(collisions[0].message).toContain("'userData'");
             expect(collisions[0].message).toContain("keeps the 'nb-in' binding and skips this 'nb-in-ref' one");
-            expect(collisions[0].message).toContain('multiple handlers for one in (userData) are not supported');
+            expect(collisions[0].message).toContain("'multiple handlers for one in (userData) are not supported.'");
             // anchored on the nb-in-ref attribute (the one the runtime skips)
             const expectedStart = createMockDocument(html).positionAt(html.indexOf('nb-in-ref:user-data'));
             expect(collisions[0].range.start.character).toBe(expectedStart.character);
@@ -1898,7 +1903,7 @@ describe('nDiagnosticsProvider — round-7 fixes', () => {
                 '<div nb-in="this.a" nb-in-ref="this.b" nb-prop="this.c" nb-attr="this.d" nb-var="this.e"></div>');
             expect(missingSuffix(diags)).toHaveLength(5);
             // since framework L-18 the runtime reports it
-            expect(missingSuffix(diags)[0].message).toContain("the runtime logs 'incorrect binding found, nb-in should have meta value'");
+            expect(missingSuffix(diags)[0].message).toContain("the runtime logs 'incorrect binding found, nb-in should have a meta value'");
             expect(missingSuffix(diags)[0].message).not.toContain('nothing is logged');
         });
 

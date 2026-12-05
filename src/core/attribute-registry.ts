@@ -271,7 +271,7 @@ const HANDLER_REGISTRY: HandlerInfo[] = [
             'nb-event:click="this.router.go(\'home\'), event.preventDefault()"',
             'nb-event:click="#this.handleOnce()"  <!-- one-time, auto-unsubscribes -->'
         ],
-        notes: 'With `#` prefix, the event auto-unsubscribes after the first trigger — but note: if the handler returns a Promise that REJECTS, the auto-unsubscribe is skipped and the handler can fire again. Call `unSubscribe()` for manual control. If the handler returns a `Promise`, a change-detection cycle is automatically scheduled when it settles, otherwise change-detection cycle is automatically scheduled after expression execution. Two `nb-event` attributes resolving to the same event name (e.g. `nb-event:click` + `nb-event:click:300`) keep the FIRST handler; the other is skipped with a console error (`multiple handlers for one event (click) are not supported`).'
+        notes: 'With `#` prefix, the event auto-unsubscribes after the first trigger — but note: if the handler returns a Promise that REJECTS, the auto-unsubscribe is skipped and the handler can fire again. Call `unSubscribe()` for manual control. If the handler returns a `Promise`, a change-detection cycle is automatically scheduled when it settles, otherwise change-detection cycle is automatically scheduled after expression execution. Two `nb-event` attributes resolving to the same event name (e.g. `nb-event:click` + `nb-event:click:300`) keep the FIRST handler; the other is skipped with a console error (`multiple handlers for one event (click) are not supported.`).'
     },
     {
         attribute: 'nb-var',
