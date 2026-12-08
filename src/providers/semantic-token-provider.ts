@@ -5,11 +5,16 @@
  */
 
 import * as vscode from 'vscode';
-import { logError } from '../core/logger';
-import { getAllLocalVars, getAllRepeatScopes, ParsedTemplate, TemplateAttribute } from '../core/template-parser';
+import {
+    logError,
+    getAllLocalVars,
+    getAllRepeatScopes,
+    ParsedTemplate,
+    TemplateAttribute,
+    maskNonCode,
+    DecoratorAnalyzer,
+} from '@nubond/language-core';
 import { parseTemplateCached } from '../core/template-parser-cache';
-import { maskNonCode } from '../core/expression-parser';
-import { DecoratorAnalyzer } from '../core/decorator-analyzer';
 
 const TOKEN_TYPE_VARIABLE = 0;
 const TOKEN_TYPE_FUNCTION = 1;

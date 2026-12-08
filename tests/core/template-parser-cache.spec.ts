@@ -1,6 +1,14 @@
 import { parseTemplateCached, _clearTemplateCacheForTest } from '../../src/core/template-parser-cache';
 import { createMockDocument } from '../helpers';
-import * as templateParser from '../../src/core/template-parser';
+import { parseTemplate } from '@nubond/language-core';
+
+// parseTemplate lives in @nubond/language-core; a spy on its re-exported
+// binding cannot see the cache's calls, so the module is mocked with a
+// call-through jest.fn instead (the real parser still runs).
+jest.mock('@nubond/language-core', () => {
+    const actual = jest.requireActual('@nubond/language-core');
+    return { ...actual, parseTemplate: jest.fn(actual.parseTemplate) };
+});
 
 describe('parseTemplateCached', () => {
     it('returns the same parsed value for the same document version', () => {
@@ -42,14 +50,13 @@ describe('parseTemplateCached', () => {
     });
 
     it('calls parseTemplate exactly once for repeated reads at the same version', () => {
-        const spy = jest.spyOn(templateParser, 'parseTemplate');
-        const before = spy.mock.calls.length;
+        const parse = parseTemplate as jest.MockedFunction<typeof parseTemplate>;
+        const before = parse.mock.calls.length;
         const doc = createMockDocument('<div nb-value="this.foo"></div>', '/once.html');
         parseTemplateCached(doc);
         parseTemplateCached(doc);
         parseTemplateCached(doc);
-        const callsForThisDoc = spy.mock.calls.length - before;
+        const callsForThisDoc = parse.mock.calls.length - before;
         expect(callsForThisDoc).toBe(1);
-        spy.mockRestore();
     });
 });

@@ -11,7 +11,7 @@
  */
 
 import type { TextDocument } from 'vscode';
-import { parseTemplate, type ParsedTemplate } from './template-parser';
+import { parseTemplate, type ParsedTemplate } from '@nubond/language-core';
 
 interface CacheEntry {
     version: number;

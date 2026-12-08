@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=nuBond.nubond-language-service"><img alt="Visual Studio Marketplace" src="https://vsmarketplacebadges.dev/version-short/nubond.nubond-language-service.svg?label=marketplace"></a>
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/npm/l/nubond.svg"></a>
-  <img alt="coverage" src="https://img.shields.io/badge/coverage-91%25-brightgreen.svg">
+  <img alt="coverage" src="https://img.shields.io/badge/coverage-90%25-brightgreen.svg">
   <img alt="Made in Ukraine" src="https://img.shields.io/badge/Made_in-Ukraine-FFD800.svg?labelColor=0056B9">
 </p>
 
@@ -59,7 +59,7 @@ Without this marker the extension does no work in the workspace (no providers, n
 | **Go to Definition** | F12 / Ctrl+Click on `this.member`, `@ClassName`, transformer calls, `item` / `index` / `count`, `event` / `element` / `nativeElement`, or any `nb-var` reference jumps to the right TS member or HTML attribute. |
 | **Find References** | Shift+F12 on a class member lists every `this.member` usage across all associated templates. |
 | **Rename** | F2 on a member in either the template or the class renames it in both files atomically. |
-| **Diagnostics** | Squiggles for unknown `nb-*` attributes, non-existent class members, `nb-case` / `nb-default` without `nb-switch`, and repeat params used outside an `nb-repeat` scope. |
+| **Diagnostics** | Squiggles for unknown `nb-*` attributes, non-existent class members, `nb-case` / `nb-default` without `nb-switch`, repeat params used outside an `nb-repeat` scope, expressions the runtime cannot compile (or runs as statements, so they never yield a value), malformed `nb-class` / `nb-style` entries (`,` instead of `;`, camelCase style names, duplicate or authored class keys), binding shapes the runtime rejects or silently ignores, and containers, aspects or `$Template`s no project class registers. The same checks run at build time with [`@nubond/parcel-validator-template`](https://github.com/nubond/parcel-validator-template). |
 | **CodeLens** | `📄 Template: …` above each `@Container` / `@Component` class and `🔗 N template references` above every public member used in a template. |
 | **Outline & breadcrumbs** | Document symbols for `nb-container`, `nb-component`, `nb-repeat`, `nb-if`, `nb-switch`, `nb-case`, `nb-aspect`, and projection slots. |
 | **Syntax highlighting** | TextMate grammars colour `nb-*` attribute values and `{{ expression }}` interpolations as real JS expressions, including expression prefixes. |

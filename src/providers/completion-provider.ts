@@ -8,27 +8,40 @@
  */
 
 import * as vscode from 'vscode';
-import { logError } from '../core/logger';
-import type { ParsedTemplate, TemplateAttribute, TemplateElement } from '../core/template-parser';
-import { findBindingAtOffset, getAllLocalVars, getAllRepeatScopes, findElementAtOffset, camelToKebabCase } from '../core/template-parser';
+import {
+    logError,
+    findBindingAtOffset,
+    getAllLocalVars,
+    getAllRepeatScopes,
+    findElementAtOffset,
+    camelToKebabCase,
+    parseExpression,
+    maskNonCode,
+    DecoratorAnalyzer,
+    getElementType,
+    getEventType,
+    getTagSpecificAttributes,
+    getTagSpecificProperties,
+    getAllEventMembers,
+    getAllDomElementMembers,
+    getAllElementManipulationMembers,
+    resolveChainType,
+    inferItemType,
+    ALL_NB_ATTRIBUTES,
+    PREFIX_ATTRIBUTES,
+    COMMON_DOM_EVENTS,
+    getHandlerInfo,
+    isNAttribute,
+    getGlobalObjectMembers,
+    getAllGlobalObjects,
+    getAllGlobalFunctions,
+    getAllGlobalConstants,
+    getAllModelInjections,
+    getModelInjection,
+    getModelInjectionByType,
+} from '@nubond/language-core';
+import type { ParsedTemplate, TemplateAttribute, TemplateElement } from '@nubond/language-core';
 import { parseTemplateCached } from '../core/template-parser-cache';
-import { parseExpression, maskNonCode } from '../core/expression-parser';
-import { DecoratorAnalyzer } from '../core/decorator-analyzer';
-import {
-    getElementType, getEventType,
-    getTagSpecificAttributes, getTagSpecificProperties,
-    getAllEventMembers, getAllDomElementMembers, getAllElementManipulationMembers,
-    resolveChainType, inferItemType,
-} from '../core/utils';
-import {
-    ALL_NB_ATTRIBUTES, PREFIX_ATTRIBUTES, COMMON_DOM_EVENTS,
-    getHandlerInfo, isNAttribute
-} from '../core/attribute-registry';
-import {
-    getGlobalObjectMembers, getAllGlobalObjects,
-    getAllGlobalFunctions, getAllGlobalConstants
-} from '../core/globals-registry';
-import { getAllModelInjections, getModelInjection, getModelInjectionByType } from '../core/model-injections-registry';
 
 /**
  * Module-level regex matching `<prefixAttr>:<suffixSoFar>` — or the W3C form

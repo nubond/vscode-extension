@@ -7,11 +7,18 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
-import { parseTemplate, isEvaluatedBinding } from '../core/template-parser';
-import { parseExpression } from '../core/expression-parser';
-import { DecoratorAnalyzer, TemplateAssociation } from '../core/decorator-analyzer';
-import { buildLineIndex, offsetToLineChar, getAbsoluteMemberRange, arePathsEqual } from '../core/utils';
-import { logError } from '../core/logger';
+import {
+    parseTemplate,
+    isEvaluatedBinding,
+    parseExpression,
+    DecoratorAnalyzer,
+    TemplateAssociation,
+    buildLineIndex,
+    offsetToLineChar,
+    getAbsoluteMemberRange,
+    arePathsEqual,
+    logError,
+} from '@nubond/language-core';
 import { Constants } from '../constants';
 
 export class nCodeLensProvider implements vscode.CodeLensProvider, vscode.Disposable {

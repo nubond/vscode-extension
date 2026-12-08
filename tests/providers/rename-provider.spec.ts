@@ -1,5 +1,5 @@
 import { nRenameProvider } from '../../src/providers/rename-provider';
-import { DecoratorAnalyzer } from '../../src/core/decorator-analyzer';
+import { DecoratorAnalyzer } from '@nubond/language-core';
 import { createMockDocument, createCancellationToken } from '../helpers';
 import * as vscode from 'vscode';
 import { WorkspaceEdit, Uri, Range, Position } from 'vscode';

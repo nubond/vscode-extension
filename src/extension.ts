@@ -7,9 +7,13 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
-import { DecoratorAnalyzer, clearTsConfigCache } from './core/decorator-analyzer';
-import { WorkspaceLanguageService } from './core/workspace-language-service';
-import { setLogger, logError } from './core/logger';
+import {
+    DecoratorAnalyzer,
+    clearTsConfigCache,
+    WorkspaceLanguageService,
+    setLogger,
+    logError,
+} from '@nubond/language-core';
 import { nHoverProvider } from './providers/hover-provider';
 import { nDefinitionProvider } from './providers/definition-provider';
 import { nReferenceProvider } from './providers/reference-provider';

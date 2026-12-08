@@ -5,17 +5,33 @@
  */
 
 import * as vscode from 'vscode';
-import { logError } from '../core/logger';
-import { getHandlerInfo, buildHandlerDocumentation } from '../core/attribute-registry';
-import { findBindingAtOffset, getAllRepeatScopes, getAllLocalVars, findElementAtOffset, isEvaluatedBinding } from '../core/template-parser';
+import {
+    logError,
+    getHandlerInfo,
+    buildHandlerDocumentation,
+    findBindingAtOffset,
+    getAllRepeatScopes,
+    getAllLocalVars,
+    findElementAtOffset,
+    isEvaluatedBinding,
+    parseExpression,
+    findMemberAtOffset,
+    maskNonCode,
+    MemberReference,
+    DecoratorAnalyzer,
+    inferItemType,
+    getEventType,
+    getElementType,
+    getChainIndexAtOffset,
+    resolveChainType,
+    getEventMemberInfo,
+    getDomMemberInfo,
+    getElementManipulationMemberInfo,
+    getModelInjection,
+    getModelInjectionByType,
+} from '@nubond/language-core';
+import type { TemplateAttribute, ParsedTemplate, TemplateAssociation, MemberInfo } from '@nubond/language-core';
 import { parseTemplateCached } from '../core/template-parser-cache';
-import type { TemplateAttribute, ParsedTemplate } from '../core/template-parser';
-import { parseExpression, findMemberAtOffset, maskNonCode, MemberReference } from '../core/expression-parser';
-import { DecoratorAnalyzer } from '../core/decorator-analyzer';
-import type { TemplateAssociation } from '../core/decorator-analyzer';
-import { inferItemType, getEventType, getElementType, getChainIndexAtOffset, resolveChainType, getEventMemberInfo, getDomMemberInfo, getElementManipulationMemberInfo } from '../core/utils';
-import type { MemberInfo } from '../core/utils';
-import { getModelInjection, getModelInjectionByType } from '../core/model-injections-registry';
 
 export class nHoverProvider implements vscode.HoverProvider {
     constructor(private analyzer: DecoratorAnalyzer) {}
@@ -259,7 +275,7 @@ export class nHoverProvider implements vscode.HoverProvider {
     private resolveChainedMember(
         memberRef: MemberReference,
         chainIndex: number,
-        associations: import('../core/decorator-analyzer').TemplateAssociation[]
+        associations: import('@nubond/language-core').TemplateAssociation[]
     ): { name: string; type: string; kind: string; ownerType: string } | undefined {
         // Resolve root member type from the association
         let currentType: string | undefined;
@@ -311,7 +327,7 @@ export class nHoverProvider implements vscode.HoverProvider {
     private resolveInjectionChainedMember(
         memberRef: MemberReference,
         chainIndex: number,
-        injection: import('../core/model-injections-registry').ModelInjection
+        injection: import('@nubond/language-core').ModelInjection
     ): { name: string; type: string; kind: string; ownerType: string; desc: string } | undefined {
         // chain: ['changeDetector', 'detect', ...] — walk from chain[1]
         let members = injection.members;

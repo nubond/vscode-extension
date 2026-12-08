@@ -18,7 +18,7 @@ import { nDocumentSymbolProvider } from '../../src/providers/document-symbols-pr
 import { nSemanticTokenProvider } from '../../src/providers/semantic-token-provider';
 import { nCodeLensProvider } from '../../src/providers/codelens-provider';
 import { nDiagnosticsProvider } from '../../src/providers/diagnostics-provider';
-import { DecoratorAnalyzer } from '../../src/core/decorator-analyzer';
+import { DecoratorAnalyzer } from '@nubond/language-core';
 import { createMockDocument, createCancellationToken } from '../helpers';
 
 const BROKEN_TEMPLATES = [

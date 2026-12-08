@@ -5,12 +5,20 @@
  */
 
 import * as vscode from 'vscode';
-import { logError } from '../core/logger';
-import { findBindingAtOffset, getAllLocalVars, getAllRepeatScopes, isEvaluatedBinding } from '../core/template-parser';
+import {
+    logError,
+    findBindingAtOffset,
+    getAllLocalVars,
+    getAllRepeatScopes,
+    isEvaluatedBinding,
+    parseExpression,
+    findMemberAtOffset,
+    getIdentifierAtOffset,
+    maskNonCode,
+    DecoratorAnalyzer,
+    getChainIndexAtOffset,
+} from '@nubond/language-core';
 import { parseTemplateCached } from '../core/template-parser-cache';
-import { parseExpression, findMemberAtOffset, getIdentifierAtOffset, maskNonCode } from '../core/expression-parser';
-import { DecoratorAnalyzer } from '../core/decorator-analyzer';
-import { getChainIndexAtOffset } from '../core/utils';
 
 export class nDefinitionProvider implements vscode.DefinitionProvider {
     constructor(private analyzer: DecoratorAnalyzer) {}

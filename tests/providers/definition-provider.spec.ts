@@ -1,5 +1,5 @@
 import { nDefinitionProvider } from '../../src/providers/definition-provider';
-import { DecoratorAnalyzer } from '../../src/core/decorator-analyzer';
+import { DecoratorAnalyzer } from '@nubond/language-core';
 import { createMockDocument, createCancellationToken } from '../helpers';
 import { Location } from 'vscode';
 

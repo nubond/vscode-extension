@@ -19,11 +19,15 @@
 
 import * as ts from 'typescript';
 import * as fs from 'fs';
-import { DecoratorAnalyzer, isParameterProperty } from '../core/decorator-analyzer';
-import { parseTemplate, isEvaluatedBinding } from '../core/template-parser';
-import { parseExpression } from '../core/expression-parser';
-import { getAbsoluteMemberRange } from '../core/utils';
-import { setLogger as setCoreLogger } from '../core/logger';
+import {
+    DecoratorAnalyzer,
+    isParameterProperty,
+    parseTemplate,
+    isEvaluatedBinding,
+    parseExpression,
+    getAbsoluteMemberRange,
+    setLogger as setCoreLogger,
+} from '@nubond/language-core';
 
 /**
  * Per-project analysis state. tsserver calls `create()` once per project —

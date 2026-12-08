@@ -19,7 +19,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { Constants } from '../constants';
-import { logError } from './logger';
+import { logError } from '@nubond/language-core';
 
 /**
  * Reads the opt-in flag out of an already-parsed package.json object. Pure (no

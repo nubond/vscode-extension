@@ -16,12 +16,21 @@
 
 import * as vscode from 'vscode';
 import * as fs from 'fs';
-import { logError } from '../core/logger';
-import { parseTemplate, findBindingAtOffset, isEvaluatedBinding } from '../core/template-parser';
+import {
+    logError,
+    parseTemplate,
+    findBindingAtOffset,
+    isEvaluatedBinding,
+    parseExpression,
+    findMemberAtOffset,
+    DecoratorAnalyzer,
+    buildLineIndex,
+    offsetToLineChar,
+    getAbsoluteMemberRange,
+    getChainIndexAtOffset,
+    arePathsEqual,
+} from '@nubond/language-core';
 import { parseTemplateCached } from '../core/template-parser-cache';
-import { parseExpression, findMemberAtOffset } from '../core/expression-parser';
-import { DecoratorAnalyzer } from '../core/decorator-analyzer';
-import { buildLineIndex, offsetToLineChar, getAbsoluteMemberRange, getChainIndexAtOffset, arePathsEqual } from '../core/utils';
 
 /**
  * A user-facing rename rejection. Thrown out of prepareRename so VS Code

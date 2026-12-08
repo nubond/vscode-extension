@@ -5,8 +5,7 @@
  */
 
 import * as vscode from 'vscode';
-import { logError } from '../core/logger';
-import { TemplateElement } from '../core/template-parser';
+import { logError, TemplateElement } from '@nubond/language-core';
 import { parseTemplateCached } from '../core/template-parser-cache';
 
 export class nDocumentSymbolProvider implements vscode.DocumentSymbolProvider {

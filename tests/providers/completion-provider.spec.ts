@@ -1,5 +1,5 @@
 import { nCompletionProvider } from '../../src/providers/completion-provider';
-import { DecoratorAnalyzer } from '../../src/core/decorator-analyzer';
+import { DecoratorAnalyzer } from '@nubond/language-core';
 import { createMockDocument, createCancellationToken, asCompletionItems } from '../helpers';
 import { CompletionItem, CompletionItemKind, CompletionList, SnippetString } from 'vscode';
 

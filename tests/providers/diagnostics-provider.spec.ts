@@ -1,5 +1,5 @@
 import { nDiagnosticsProvider } from '../../src/providers/diagnostics-provider';
-import { DecoratorAnalyzer } from '../../src/core/decorator-analyzer';
+import { DecoratorAnalyzer } from '@nubond/language-core';
 import { createMockDocument } from '../helpers';
 import * as vscode from 'vscode';
 import { Constants } from '../../src/constants';
@@ -910,12 +910,15 @@ describe('nDiagnosticsProvider — round-2 regressions', () => {
             class TestContainer {
                 name: string = '';
             }
+            @Container('<p></p>')
+            class Child {}
         `;
         analyzer.analyzeSourceText('/test/container.ts', source);
         const provider = createProvider();
         // nb-container included so the round-6 "input never consumed"
         // element-trap check stays silent — this test is about object-literal
-        // keys, not input delivery.
+        // keys, not input delivery. 'Child' is registered above so the
+        // unknown-container check stays silent too.
         const html = '<div nb-container="@Child" nb-in:config="{item: this.name, index: 2}"></div>';
         const htmlPath = analyzer.getAllAssociations()[0].htmlFilePath!;
         const doc = createMockDocument(html, htmlPath);
@@ -1251,11 +1254,13 @@ describe('nDiagnosticsProvider — round 4 fixes', () => {
 
     describe('L8: shape checks for silent/fatal runtime patterns', () => {
         it('warns on an nb-repeat prefix that is not a valid identifier after lowercasing', () => {
+            // Repeat validates the prefix itself (Helpers.isValidIdentifier)
+            // and refuses to create the repeat, with its own log.
             const diags = diagsFor('<div nb-repeat:my-list="this.items"></div>');
-            const diag = diags.find(d => d.message.includes('not valid JavaScript identifiers'));
+            const diag = diags.find(d => d.message.includes('is not a valid JavaScript identifier'));
             expect(diag).toBeDefined();
             expect(diag.severity).toBe(vscode.DiagnosticSeverity.Warning);
-            expect(diag.message).toContain('my-listItem');
+            expect(diag.message).toContain("repeat prefix 'my-list' name cannot be created");
         });
 
         it('informs about browser lowercasing for a camelCase nb-repeat prefix', () => {
@@ -1311,7 +1316,7 @@ describe('nDiagnosticsProvider — round 4 fixes', () => {
             expect(diags.filter(d => d.message.includes('debounce'))).toHaveLength(0);
         });
 
-        it('warns on nb-default with a value (silently ignored by the runtime)', () => {
+        it("warns on nb-default with a value (the runtime logs \"can't have a value.\" and ignores it)", () => {
             const diags = diagsFor('<div nb-switch="this.v"><span nb-default="x"></span></div>');
             expect(diags.some(d => d.message.includes("'nb-default' must have no value"))).toBe(true);
         });
@@ -1461,7 +1466,7 @@ describe('nDiagnosticsProvider — W3C mode (data-nb-* / -- separator)', () => {
 
     it('flags a non-identifier W3C repeat prefix', () => {
         const diags = diagsFor('<div data-nb-repeat--my-2nd="this.name"></div>');
-        expect(diags.some(d => d.message.includes('not valid JavaScript identifiers'))).toBe(true);
+        expect(diags.some(d => d.message.includes('is not a valid JavaScript identifier'))).toBe(true);
     });
 });
 
@@ -1548,9 +1553,16 @@ describe('nDiagnosticsProvider — round-6 shape and trap checks', () => {
     });
 
     describe('E1: invalid expression prefixes', () => {
-        it("flags nb-bound=\"@ping\" — the runtime's unconditional '#' makes '#@ping', which never compiles", () => {
+        it("flags nb-bound=\"@ping\" — '@' makes it a constant literal the runtime never evaluates", () => {
+            // Bound.ts keeps a leading '#' / '@' (it prepends '#' only to a
+            // plain value), so '@ping' is the string "ping": nothing runs and
+            // nothing is logged (framework Bound.spec: "an @ expression is
+            // never evaluated").
             const diags = diagsFor('<div nb-bound="@ping"></div>');
-            expect(diags.some(d => d.message.includes('never compiles'))).toBe(true);
+            const bound = diags.filter(d => d.message.includes('constant literal'));
+            expect(bound).toHaveLength(1);
+            expect(bound[0].severity).toBe(vscode.DiagnosticSeverity.Warning);
+            expect(diags.some(d => d.message.includes('never compiles') || d.message.includes('does not compile'))).toBe(false);
         });
 
         it('does not flag plain or #-prefixed nb-bound', () => {
@@ -1920,14 +1932,50 @@ describe('nDiagnosticsProvider — round-7 fixes', () => {
             expect(missingSuffix(diagsFor('<div nb-aspect:tooltip nb-event:click="this.a()"></div>'))).toHaveLength(0);
         });
 
-        it('empty value takes precedence — nb-event="" reports the empty value, not the suffix', () => {
+        it('nb-event="" is reported once — no suffix and no value, kept as a plain attribute with nothing logged', () => {
+            // With an empty value the bare name matches no known handler, so
+            // Attributes keeps it as a custom attribute (no "meta value" log).
             const diags = diagsFor('<button nb-event=""></button>');
             expect(missingSuffix(diags)).toHaveLength(0);
-            expect(diags.some((d: any) => d.message.includes('empty value'))).toBe(true);
+            const bare = diags.filter((d: any) => d.message.includes("neither a ':name' suffix nor a value"));
+            expect(bare).toHaveLength(1);
+            expect(bare[0].message).toContain('nothing is logged');
         });
 
         it('flags the W3C spelling too (data-nb-event)', () => {
             expect(missingSuffix(diagsFor('<button data-nb-event="this.a()"></button>'))).toHaveLength(1);
         });
+    });
+});
+
+describe('nDiagnosticsProvider — core severity mapping', () => {
+    it('shows both core Error and core Warning as editor warnings, Information as information', () => {
+        const mockCollection = {
+            name: Constants.INTERNAL_NAME, set: jest.fn(), delete: jest.fn(), clear: jest.fn(),
+            dispose: jest.fn(), forEach: jest.fn(), get: jest.fn(), has: jest.fn(),
+        };
+        (vscode.languages.createDiagnosticCollection as jest.Mock).mockReturnValue(mockCollection);
+        (vscode.workspace.getConfiguration as jest.Mock).mockReturnValue({
+            get: jest.fn((key: string, defaultValue?: any) => defaultValue),
+        });
+
+        const analyzer = new DecoratorAnalyzer();
+        analyzer.analyzeSourceText('/test/container.ts', `
+            import html from './template.html';
+            @Container(html)
+            class TestContainer { name: string = ''; }
+        `);
+        const htmlPath = analyzer.getAllAssociations()[0]!.htmlFilePath!;
+        const provider = new nDiagnosticsProvider(analyzer);
+
+        // compile error (core Error), missing member (core Warning), unknown container (core Information)
+        provider.validate(createMockDocument(
+            '<p nb-if="this.name +"></p><p nb-value="this.ghost"></p><div nb-container="@Missing"></div>', htmlPath));
+        const diags: vscode.Diagnostic[] = mockCollection.set.mock.calls[0][1];
+
+        const severityOf = (fragment: string) => diags.find(d => d.message.includes(fragment))!.severity;
+        expect(severityOf('does not compile')).toBe(vscode.DiagnosticSeverity.Warning);
+        expect(severityOf("'ghost' does not exist")).toBe(vscode.DiagnosticSeverity.Warning);
+        expect(severityOf('No @Container')).toBe(vscode.DiagnosticSeverity.Information);
     });
 });

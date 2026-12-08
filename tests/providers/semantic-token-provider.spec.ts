@@ -1,5 +1,5 @@
 import { nSemanticTokenProvider, SEMANTIC_TOKEN_LEGEND } from '../../src/providers/semantic-token-provider';
-import { DecoratorAnalyzer } from '../../src/core/decorator-analyzer';
+import { DecoratorAnalyzer } from '@nubond/language-core';
 import { createMockDocument, createCancellationToken } from '../helpers';
 import { SemanticTokens } from 'vscode';
 

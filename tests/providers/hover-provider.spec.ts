@@ -1,5 +1,5 @@
 import { nHoverProvider } from '../../src/providers/hover-provider';
-import { DecoratorAnalyzer } from '../../src/core/decorator-analyzer';
+import { DecoratorAnalyzer } from '@nubond/language-core';
 import { createMockDocument, createCancellationToken } from '../helpers';
 import { Position, Hover, MarkdownString } from 'vscode';
 

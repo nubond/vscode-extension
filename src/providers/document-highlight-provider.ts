@@ -5,11 +5,16 @@
  */
 
 import * as vscode from 'vscode';
-import { logError } from '../core/logger';
-import { findBindingAtOffset, isEvaluatedBinding } from '../core/template-parser';
+import {
+    logError,
+    findBindingAtOffset,
+    isEvaluatedBinding,
+    parseExpression,
+    findMemberAtOffset,
+    getAbsoluteMemberRange,
+    getChainIndexAtOffset,
+} from '@nubond/language-core';
 import { parseTemplateCached } from '../core/template-parser-cache';
-import { parseExpression, findMemberAtOffset } from '../core/expression-parser';
-import { getAbsoluteMemberRange, getChainIndexAtOffset } from '../core/utils';
 
 export class nDocumentHighlightProvider implements vscode.DocumentHighlightProvider {
     provideDocumentHighlights(
