@@ -2,7 +2,7 @@
   "name": "nubond-language-service",
   "displayName": "nuBond Language Service",
   "description": "VS Code language service for the nuBond framework — IntelliSense, Go to Definition, Find References, Rename, hover docs, diagnostics, and CodeLens across HTML templates and their TypeScript classes.",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "publisher": "nuBond",
   "homepage": "https://github.com/nubond/vscode-extension",
   "repository": {
@@ -143,7 +143,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@nubond/language-core": "^1.0.0",
+    "@nubond/language-core": "^1.0.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^20.10.0",
     "@types/vscode": "^1.85.0",
