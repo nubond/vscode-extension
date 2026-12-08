@@ -361,7 +361,7 @@ describe('nDiagnosticsProvider', () => {
         expect(repeatDiag).toBeUndefined();
     });
 
-    it('should not warn about repeat params that are class members', () => {
+    it('reports a bare repeat param even when it is also a class member, suggesting this.<member>', () => {
         const source = `
             import html from './template.html';
             @Container(html)
@@ -375,14 +375,16 @@ describe('nDiagnosticsProvider', () => {
         if (!htmlPath) return;
 
         const provider = createProvider();
-        // 'count' is also a class member, should not warn
+        // a bare name never reads the context: 'count' is a ReferenceError
+        // outside a repeat even though the class has a 'count' member
         const html = '<div nb-value="count"></div>';
         const doc = createMockDocument(html, htmlPath);
         provider.validate(doc);
         expect(diagnosticSet).toHaveBeenCalled();
         const diags = diagnosticSet.mock.calls[0][1];
         const repeatDiag = diags.find((d: any) => d.message.includes('repeat parameter'));
-        expect(repeatDiag).toBeUndefined();
+        expect(repeatDiag?.message).toContain("Did you mean 'this.count'?");
+        expect(repeatDiag?.severity).toBe(vscode.DiagnosticSeverity.Warning);   // editor shows Error as Warning
     });
 
     it('should not warn about repeat params that are nb-var locals', () => {
