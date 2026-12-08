@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=nuBond.nubond-language-service"><img alt="Visual Studio Marketplace" src="https://vsmarketplacebadges.dev/version-short/nubond.nubond-language-service.svg?label=marketplace"></a>
+  <!--a href="https://marketplace.visualstudio.com/items?itemName=nuBond.nubond-language-service"><img alt="Visual Studio Marketplace" src="https://vsmarketplacebadges.dev/version-short/nubond.nubond-language-service.svg?label=marketplace"></a-->
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/npm/l/nubond.svg"></a>
   <img alt="coverage" src="https://img.shields.io/badge/coverage-90%25-brightgreen.svg">
   <img alt="Made in Ukraine" src="https://img.shields.io/badge/Made_in-Ukraine-FFD800.svg?labelColor=0056B9">
