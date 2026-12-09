@@ -55,15 +55,13 @@ export function activate(context: vscode.ExtensionContext): void {
         setLogger(log);
         context.subscriptions.push({ dispose: () => setLogger(() => { /* silent */ }) });
 
-        // Content-level activation gate. The `workspaceContains` activation event
-        // only narrows us to workspaces where `node_modules/nubond` exists; it
-        // can't read a JSON property. So confirm a package.json explicitly opts
-        // in via `"nubond": { "languageService": true }`. If none does, stay
-        // inert (like the `enable === false` path) — native HTML/TS features in
-        // unrelated projects are left completely untouched.
+        // Content-level activation gate. Activation events can't read a JSON
+        // property, so confirm a workspace-folder-root package.json depends on
+        // `nubond`. If none does, stay inert (like the `enable === false`
+        // path) — native HTML/TS features in unrelated projects are left
+        // completely untouched.
         if (!isNubondLanguageServiceEnabled()) {
-            log(`No workspace package.json opts in to the ${Constants.DISPLAY_NAME} language service ` +
-                `("${Constants.INTERNAL_NAME}": { "languageService": true }) — staying inert.`);
+            log(`No workspace package.json depends on "${Constants.INTERNAL_NAME}" — staying inert.`);
             return;
         }
 

@@ -20,7 +20,7 @@ describe('Extension', () => {
             get: jest.fn((key: string, defaultValue?: any) => defaultValue),
         });
 
-        // Default: workspace opts in to the language service so activation proceeds.
+        // Default: workspace depends on nubond so activation proceeds.
         (workspaceDetection.isNubondLanguageServiceEnabled as jest.Mock).mockReturnValue(true);
 
         // Provide a disposable return for register methods so push doesn't fail
@@ -112,7 +112,7 @@ describe('Extension', () => {
             expect(context.subscriptions.length).toBe(0);
         });
 
-        it('should not activate when the workspace does not opt in', () => {
+        it('should not activate when the workspace does not depend on nubond', () => {
             (workspaceDetection.isNubondLanguageServiceEnabled as jest.Mock).mockReturnValue(false);
 
             activate(context);
@@ -125,7 +125,7 @@ describe('Extension', () => {
             expect(vscode.workspace.createFileSystemWatcher).not.toHaveBeenCalled();
         });
 
-        it('should still create the output channel before bailing on a non-opted-in workspace', () => {
+        it('should still create the output channel before bailing on a workspace without the nubond dependency', () => {
             // The channel is created before the gate so the "staying inert" reason
             // is logged. It is pushed as a subscription and disposed on deactivate.
             (workspaceDetection.isNubondLanguageServiceEnabled as jest.Mock).mockReturnValue(false);
@@ -135,7 +135,7 @@ describe('Extension', () => {
             expect(vscode.window.createOutputChannel).toHaveBeenCalled();
         });
 
-        it('should activate normally when the workspace opts in', () => {
+        it('should activate normally when the workspace depends on nubond', () => {
             (workspaceDetection.isNubondLanguageServiceEnabled as jest.Mock).mockReturnValue(true);
 
             activate(context);

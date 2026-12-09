@@ -38,17 +38,9 @@ code --install-extension nuBond.nubond-language-service
 
 ### Enabling the language service
 
-The extension wakes on any HTML or TypeScript file, but it stays inert until the workspace opts in. To enable it, add a `nubond` marker to the `package.json` at the root of your workspace folder:
+The extension wakes on any HTML or TypeScript file, but it only does work in nuBond projects. It enables itself automatically when the `package.json` at the root of a workspace folder lists `nubond` in `dependencies`, `devDependencies`, `peerDependencies` or `optionalDependencies` — so projects scaffolded with `npm create nubond` work out of the box, with nothing to configure.
 
-```json
-{
-  "nubond": {
-    "languageService": true
-  }
-}
-```
-
-Without this marker the extension does no work in the workspace (no providers, no scanning), so it can stay installed globally without affecting non-nuBond projects. Projects scaffolded with `npm create nubond` include the marker out of the box.
+In any other workspace the extension does no work (no providers, no scanning), so it can stay installed globally without affecting non-nuBond projects. To turn it off in a nuBond project, set `nubond.enable` to `false` in the workspace settings.
 
 ## Features
 
@@ -88,7 +80,7 @@ Available from the Command Palette under the **nuBond** category; the two *Go to
 ## Requirements
 
 - VS Code 1.85.0 or later.
-- A workspace-folder-root `package.json` with `"nubond": { "languageService": true }` (see [Enabling the language service](#enabling-the-language-service)).
+- A workspace-folder-root `package.json` that depends on `nubond` (see [Enabling the language service](#enabling-the-language-service)).
 - A workspace containing nuBond `@Container` / `@Component` classes paired with HTML templates (W3C-compliant `data-nb-*` syntax also supported).
 
 ## License

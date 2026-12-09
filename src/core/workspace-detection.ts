@@ -8,9 +8,9 @@
  * narrowing event was tried and REMOVED from package.json — node_modules
  * matching is unreliable across VS Code versions and only re-evaluates on
  * window open — so activation is plain `onLanguage:html` / `onLanguage:typescript`.)
- * The explicit opt-in — a `"nubond": { "languageService": true }` block in a
- * workspace-folder-root package.json — is enforced here, at activation time. A
- * workspace that doesn't opt in leaves the extension fully inert (mirroring the
+ * The real gate is enforced here, at activation time: the service is enabled
+ * when a workspace-folder-root package.json depends on `nubond`. A workspace
+ * that is not enabled leaves the extension fully inert (mirroring the
  * `nubond.enable === false` early-return), so native HTML/TS features in
  * unrelated projects are never touched.
  */
@@ -21,31 +21,28 @@ import * as vscode from 'vscode';
 import { Constants } from '../constants';
 import { logError } from '@nubond/language-core';
 
+/** package.json fields searched for a `nubond` dependency. */
+const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'] as const;
+
 /**
- * Reads the opt-in flag out of an already-parsed package.json object. Pure (no
- * I/O) so the decision logic is unit-testable in isolation.
- *
- * Accepts the nested-object form so the field can grow more sub-options later
- * without a breaking change:
- *
- *   { "nubond": { "languageService": true } }
- *
- * Defaults to `false` — opt-in is explicit, never inferred.
+ * True when any dependency field of an already-parsed package.json lists the
+ * `nubond` package. Pure (no I/O) so the decision logic is unit-testable in
+ * isolation.
  */
-export function packageJsonOptsIn(pkg: unknown): boolean {
+export function packageJsonDependsOnNubond(pkg: unknown): boolean {
     if (!pkg || typeof pkg !== 'object') {
         return false;
     }
-    const marker = (pkg as Record<string, unknown>)[Constants.INTERNAL_NAME];
-    if (!marker || typeof marker !== 'object') {
-        return false;
-    }
-    return (marker as Record<string, unknown>).languageService === true;
+    return DEPENDENCY_FIELDS.some(field => {
+        const deps = (pkg as Record<string, unknown>)[field];
+        return !!deps && typeof deps === 'object'
+            && Object.prototype.hasOwnProperty.call(deps, Constants.INTERNAL_NAME);
+    });
 }
 
 /**
- * True when at least one open workspace folder's root package.json opts in to
- * the nuBond language service.
+ * True when at least one open workspace folder's root package.json depends on
+ * `nubond` (see `packageJsonDependsOnNubond`).
  *
  * Only each folder's *root* package.json is read — a bounded, synchronous check
  * with no workspace-wide scan, so it stays cheap even in large repos. A
@@ -66,7 +63,7 @@ export function isNubondLanguageServiceEnabled(): boolean {
                 continue;
             }
             const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
-            if (packageJsonOptsIn(pkg)) {
+            if (packageJsonDependsOnNubond(pkg)) {
                 return true;
             }
         } catch (err) {
